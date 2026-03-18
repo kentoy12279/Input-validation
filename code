@@ -1,0 +1,55 @@
+<?php
+function validatePaymentInput($data) {
+    $errors = [];
+
+    // Sanitize inputs
+    $client_name   = trim($data['client_name'] ?? '');
+    $reference_no  = trim($data['reference_no'] ?? '');
+    $amount        = trim($data['amount'] ?? '');
+    $payment_type  = trim($data['payment_type'] ?? '');
+    $payment_date  = trim($data['payment_date'] ?? '');
+
+    // Required fields
+    if (empty($client_name)) {
+        $errors[] = "Client name is required.";
+    }
+
+    if (empty($reference_no)) {
+        $errors[] = "Reference number is required.";
+    }
+
+    if (empty($amount)) {
+        $errors[] = "Payment amount is required.";
+    }
+
+    if (empty($payment_type)) {
+        $errors[] = "Payment type is required.";
+    }
+
+    if (empty($payment_date)) {
+        $errors[] = "Payment date is required.";
+    }
+
+    // Validate numeric amount
+    if (!empty($amount)) {
+        if (!is_numeric($amount)) {
+            $errors[] = "Amount must be a number.";
+        } elseif ($amount <= 0) {
+            $errors[] = "Amount must be greater than 0.";
+        }
+    }
+
+    // Validate payment type
+    $allowed_types = ['full', 'partial'];
+    if (!in_array(strtolower($payment_type), $allowed_types)) {
+        $errors[] = "Invalid payment type selected.";
+    }
+
+    // Validate date
+    if (!empty($payment_date) && !strtotime($payment_date)) {
+        $errors[] = "Invalid payment date.";
+    }
+
+    return $errors;
+}
+?>
